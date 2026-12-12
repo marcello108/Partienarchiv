@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b2a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Partien">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Partienarchiv</title>
+<meta name="claude:search" content="Eine Schach-Datenbank für eigene Turnierpartien: PGN speichern, importieren, durchsuchen und exportieren. Partien lassen sich per Brett, per schnell getippter Notation (deutsch oder englisch) oder per Foto vom Partieformular erfassen, mit Prüfung auf illegale Züge und Korrekturvorschlägen. Mit Analysebrett, Varianten, Kommentaren und Stockfish-Engine, im braunen Holzbrett-Look ähnlich Lichess oder ChessBase.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pieces.css">
+<style>
+:root{color-scheme:light dark;--bg:#f6f3ee;--panel:#fff;--ink:#1f1a14;--mute:#6f665b;--line:#e4ddd2;--hov:#f8f2e8;--hov2:#efe6d6;--varc:#4b4339;--comc:#2d6a3e;--okbg:#e9f3e5;--fixbg:#fbefc8;--errbg:#fdeceb;--infobg:#fdf6e3;--wood:#3b2a1c;--light:#f0d9b5;--dark:#b58863;--acc:#2f6fd6;--win:#3c8a3f;--loss:#c4442f;--draw:#8a7f70;--warn:#d9a21b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16130f;--panel:#211c17;--ink:#ece6dc;--mute:#a39a8d;--line:#352d25;--hov:#2a231c;--hov2:#3a3026;--varc:#c2b8aa;--comc:#8fcf9a;--okbg:#1f3320;--fixbg:#463a12;--errbg:#3a1d19;--infobg:#3a3118}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#16130f;--panel:#211c17;--ink:#ece6dc;--mute:#a39a8d;--line:#352d25;--hov:#2a231c;--hov2:#3a3026;--varc:#c2b8aa;--comc:#8fcf9a;--okbg:#1f3320;--fixbg:#463a12;--errbg:#3a1d19;--infobg:#3a3118}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:40px}
+button:hover{border-color:var(--mute)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}.mute{color:var(--mute)}.small{font-size:14px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Diese App braucht JavaScript. Auf dem iPhone bitte nicht in der Dateivorschau öffnen, sondern im Browser.</p></noscript>
+
+<style>
+header{background:var(--wood);color:#f3e7d3;padding:calc(12px + env(safe-area-inset-top)) calc(clamp(12px,3vw,28px) + env(safe-area-inset-right)) 12px calc(clamp(12px,3vw,28px) + env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:28px;letter-spacing:.2px;margin-right:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
+header h1 i.pc{position:relative;inset:auto;display:inline-block;width:32px;height:32px;cursor:pointer}
+header nav{display:flex;gap:6px;flex-wrap:wrap}
+header nav button{background:transparent;color:#f3e7d3;border-color:#6b5440}
+header nav button.on{background:#f0d9b5;color:#2a1d12;border-color:#f0d9b5;font-weight:600}
+#sync{font-size:13px;color:#cdb89b;width:100%;order:9}
+main{max-width:1320px;margin:0 auto;padding:16px calc(clamp(12px,3vw,28px) + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(clamp(12px,3vw,28px) + env(safe-area-inset-left))}
+</style>
+<header>
+  <h1 id="home"><i class="pc wk"></i>Partienarchiv</h1>
+  <nav>
+    <button data-go="liste" class="on">Partien</button>
+    <button data-go="neu">+ Neue Partie</button>
+    <button data-go="import">Import / Export</button>
+    <button data-go="einst">Einstellungen</button>
+  </nav>
+  <div id="sync">Lade …</div>
+</header>
+<main>
+
+<!-- ===== Liste ===== -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{font:600 30px/1 "Barlow Semi Condensed";display:block}
+.wdl{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
+.wdl span{display:block}.wdl .w{background:var(--win)}.wdl .d{background:var(--draw)}.wdl .l{background:var(--loss)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters input{flex:1 1 220px}.filters select{flex:0 1 150px;width:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--hov)}
+td.res{font-weight:600;white-space:nowrap}.me{font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;color:#fff;font-weight:600}
+.tag.w{background:var(--win)}.tag.l{background:var(--loss)}.tag.d{background:var(--draw)}
+.empty{padding:40px 20px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:700px){.opt{display:none}}
+</style>
+<section id="v-liste">
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Suche: Spieler, Turnier, Ort, Züge (z. B. „Müller", „e4 c5")" autocomplete="off">
+    <select id="fFarbe"><option value="">Beide Farben</option><option value="w">Ich mit Weiß</option><option value="b">Ich mit Schwarz</option></select>
+    <select id="fErg"><option value="">Alle Ergebnisse</option><option value="w">Siege</option><option value="d">Remis</option><option value="l">Niederlagen</option></select>
+    <select id="fJahr"><option value="">Alle Jahre</option></select>
+    <select id="fTurnier"><option value="">Alle Turniere</option></select>
+  </div>
+  <div id="tableWrap"></div>
+</section>
+
+<!-- ===== Brett & Partieansicht ===== -->
+<style>
+.split{display:grid;grid-template-columns:minmax(0,min(640px,calc(100vh - 170px))) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.bwrap{display:flex;gap:6px}
+.board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px #0003;flex:1}
+.sq{position:relative;background:var(--light)}.sq.dk{background:var(--dark)}
+.sq.lm::after{content:"";position:absolute;inset:0;background:#9bc70066}
+.sq.sel::after{content:"";position:absolute;inset:0;background:#14551e80}
+.sq.chk{background:radial-gradient(circle,#ff0000 0%,#e70000 25%,#a9000000 89%)}
+.sq .dot{position:absolute;inset:36%;border-radius:50%;background:#14551e66;z-index:2;pointer-events:none}
+.sq .ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 5px #14551e66;z-index:2;pointer-events:none}
+.sq .co{position:absolute;font-size:11px;font-weight:600;line-height:1;pointer-events:none}
+.sq .co.r{top:2px;left:3px}.sq .co.f{bottom:2px;right:3px}
+.sq.dk .co{color:var(--light)}.sq:not(.dk) .co{color:var(--dark)}
+.pc{position:absolute;inset:0;background-size:100% 100%;z-index:3;cursor:grab}
+.pc.drag{z-index:9;pointer-events:none;position:fixed;cursor:grabbing}
+.promo{position:absolute;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;gap:2%}
+.promo div{position:relative;width:20%;aspect-ratio:1;background:#f0d9b5;border-radius:50%;cursor:pointer}
+.evbar{width:14px;border-radius:3px;background:#333;position:relative;overflow:hidden;flex:none}
+.evbar div{position:absolute;left:0;right:0;bottom:0;background:#f4f4f4;transition:height .3s}
+.ctrl{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ctrl button{flex:1 1 auto;padding:6px 10px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100vh - 120px);min-height:300px}
+@media(max-width:900px){.side{max-height:none}}
+.ghead{padding:14px 16px;border-bottom:1px solid var(--line)}
+.ghead h2{font-size:22px}.ghead .ev{font-size:14px;color:var(--mute);margin-top:4px}
+.eng{padding:8px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.eng b{font:600 18px "Barlow Semi Condensed";margin-right:8px}
+.eng .pv{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moves{padding:10px 16px;overflow-y:auto;flex:1;line-height:1.9;font-size:15px}
+.mv{cursor:pointer;padding:1px 4px;border-radius:4px;white-space:nowrap}
+.mv:hover{background:var(--hov2)}.mv.cur{background:var(--acc);color:#fff}
+.mn{color:var(--mute);margin-left:4px}.mn:first-child{margin-left:0}
+.var{display:block;margin:2px 0 4px 12px;padding-left:10px;border-left:2px solid var(--line);font-size:14px;color:var(--varc)}
+.com{color:var(--comc);font-style:italic;margin:0 4px}
+.tools{padding:10px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.tools button{padding:4px 10px;min-height:36px;font-size:14px}
+.status{font-size:13px;color:var(--mute);padding:0 16px 8px}
+</style>
+<section id="v-partie" class="hide">
+  <div class="split">
+    <div>
+      <div class="bwrap"><div class="evbar hide" id="evbar"><div></div></div><div class="board" id="board1"></div></div>
+      <div class="ctrl">
+        <button id="bFirst" title="Anfang (Pos1)">⏮</button><button id="bPrev" title="Zurück (←)">◀</button>
+        <button id="bNext" title="Vor (→)">▶</button><button id="bLast" title="Ende (Ende)">⏭</button>
+        <button id="bFlip" title="Brett drehen (f)">⇅</button><button id="bEng" title="Engine an/aus (e)">Engine</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="ghead"><h2 id="gTitle"></h2><div class="ev" id="gEvent"></div></div>
+      <div class="eng hide" id="engOut"></div>
+      <div class="moves" id="moves"></div>
+      <div class="status" id="gStatus"></div>
+      <div class="tools">
+        <button data-nag="1">!</button><button data-nag="2">?</button><button data-nag="3">!!</button><button data-nag="4">??</button><button data-nag="5">!?</button><button data-nag="6">?!</button>
+        <button id="tCom">Kommentar</button><button id="tPromote">Als Hauptzug</button><button id="tCut">Ab hier löschen</button>
+      </div>
+      <div class="tools">
+        <button id="tHead">Partiedaten</button><button id="tCopy">PGN kopieren</button><button id="tDl">PGN laden</button><button id="tDel">Partie löschen</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Neue Partie ===== -->
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px 12px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}label input,label select{margin-top:3px;color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:19px;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}.seg button.on{background:var(--wood);color:#f3e7d3}
+#entry{min-height:150px;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:4px 2px;margin-top:10px;line-height:1.6}
+.chip{padding:1px 6px;border-radius:5px;font-size:15px;cursor:pointer;white-space:nowrap}
+.chip.ok{background:var(--okbg)}.chip.fix{background:var(--fixbg)}
+.chip.cur{outline:2px solid var(--acc)}.chip.bad{background:var(--loss);color:#fff;cursor:default}
+.alert{border-left:4px solid var(--loss);background:var(--errbg);padding:10px 12px;border-radius:6px;margin-top:10px}
+.alert.info{border-color:var(--warn);background:var(--infobg)}
+.alts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.alts button{min-height:36px;padding:4px 12px;font-weight:600}
+#ocrImg{max-width:100%;max-height:360px;border-radius:8px;margin-top:8px;display:block}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.prog div{height:100%;background:var(--acc);width:0}
+</style>
+<section id="v-neu" class="hide">
+  <div class="split">
+    <div>
+      <div class="board" id="board2"></div>
+      <div class="ctrl"><button id="nUndo">Letzten Zug zurück</button><button id="nFlip">⇅ Drehen</button></div>
+      <p class="small mute">Züge auf dem Brett ziehen oder klicken – sie landen automatisch im Textfeld.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Partiedaten</h3>
+        <div style="margin-bottom:10px">Ich spiele: <span class="seg" id="myColor"><button data-c="w" class="on">Weiß</button><button data-c="b">Schwarz</button><button data-c="">—</button></span></div>
+        <div class="grid2" id="hdrForm"></div>
+      </div>
+      <div class="card">
+        <h3>Züge</h3>
+        <textarea id="entry" placeholder="Einfach tippen, wie auf dem Formular: 1.e4 c5 2.Sf3 d6 3.d4 cd 4.Sxd4 Sf6 … – deutsch oder englisch, Groß-/Kleinschreibung, x, + und Zugnummern sind egal." spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
+        <div class="chips" id="chips"></div>
+        <div id="entryMsg"></div>
+        <details style="margin-top:12px"><summary>Partieformular scannen (experimentell)</summary>
+          <p class="small mute">Foto vom Formular wählen. Die Texterkennung läuft auf deinem Gerät; was sie liest, landet im Textfeld und wird dort Zug für Zug gegen die Regeln geprüft. Bei Handschrift ist das Ergebnis oft lückenhaft – dann ab der markierten Stelle korrigieren.</p>
+          <input type="file" id="ocrFile" accept="image/*">
+          <img id="ocrImg" class="hide" alt="Gewähltes Formular">
+          <div class="prog hide" id="ocrProg"><div></div></div>
+          <div class="small mute" id="ocrMsg"></div>
+        </details>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" id="nSave">Partie speichern</button><button id="nClear">Leeren</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Import / Export ===== -->
+<section id="v-import" class="hide">
+  <div class="card">
+    <h3>PGN importieren</h3>
+    <p class="small mute">Eine oder mehrere .pgn-Dateien wählen (auch große Exporte aus ChessBase, Lichess oder dem DSB-Portal) oder PGN-Text einfügen. Doppelte Partien werden erkannt.</p>
+    <input type="file" id="impFile" accept=".pgn,.txt,text/plain" multiple>
+    <textarea id="impText" rows="6" placeholder="… oder PGN hier einfügen" style="margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:14px"></textarea>
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button id="impCheck">Prüfen</button><label style="display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="impSkip" checked style="width:auto"> Duplikate überspringen</label></div>
+    <div id="impOut"></div>
+  </div>
+  <div class="card">
+    <h3>Exportieren</h3>
+    <p class="small mute">Alle Partien oder nur die in der Liste gefilterten als eine PGN-Datei.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" id="expAll">Alle als PGN</button><button id="expFilt">Gefilterte als PGN</button><button id="expCopy">Alle in Zwischenablage</button></div>
+    <div id="expMsg" class="small mute" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ===== Einstellungen ===== -->
+<section id="v-einst" class="hide">
+  <div class="card">
+    <h3>Einstellungen</h3>
+    <div class="grid2">
+      <label>Meine Namen (wie in PGNs, mit ; getrennt)<input id="sNames" placeholder="Lenz, Marcel; Lenz,M; marcello_g23"></label>
+      <label>Notation in der Anzeige<select id="sNot"><option value="de">Deutsch (S, L, T, D)</option><option value="en">Englisch (N, B, R, Q)</option></select></label>
+      <label>Engine-Tiefe<select id="sDepth"><option>14</option><option selected>18</option><option>22</option><option>26</option></select></label>
+    </div>
+    <p class="small mute" style="margin-top:12px" id="sInfo"></p>
+    <button class="pri" id="sSave">Speichern</button>
+  </div>
+  <div class="card hide" id="instCard"><h3>Als App</h3><p class="small mute">Eigenes Fenster und Icon im Dock – gleiche Daten wie hier.</p><button id="instBtn"></button></div>
+</section>
+</main>
+
+<!-- Dialog -->
+<style>
+#dlg{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg>div{background:var(--panel);border-radius:12px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+#dlg h3{margin-bottom:12px;font-size:20px}#dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;font-size:15px;max-width:90vw}
+</style>
+<div id="dlg" class="hide"><div><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row" id="dlgR"></div></div></div>
+<div id="toast" class="hide"></div>
+
+<script src="vendor/chess.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
