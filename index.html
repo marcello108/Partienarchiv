@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3b2a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,9 @@
 :root{color-scheme:light dark;--bg:#f6f3ee;--panel:#fff;--ink:#1f1a14;--mute:#6f665b;--line:#e4ddd2;--hov:#f8f2e8;--hov2:#efe6d6;--varc:#4b4339;--comc:#2d6a3e;--okbg:#e9f3e5;--fixbg:#fbefc8;--errbg:#fdeceb;--infobg:#fdf6e3;--wood:#3b2a1c;--light:#f0d9b5;--dark:#b58863;--acc:#2f6fd6;--win:#3c8a3f;--loss:#c4442f;--draw:#8a7f70;--warn:#d9a21b}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16130f;--panel:#211c17;--ink:#ece6dc;--mute:#a39a8d;--line:#352d25;--hov:#2a231c;--hov2:#3a3026;--varc:#c2b8aa;--comc:#8fcf9a;--okbg:#1f3320;--fixbg:#463a12;--errbg:#3a1d19;--infobg:#3a3118}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#16130f;--panel:#211c17;--ink:#ece6dc;--mute:#a39a8d;--line:#352d25;--hov:#2a231c;--hov2:#3a3026;--varc:#c2b8aa;--comc:#8fcf9a;--okbg:#1f3320;--fixbg:#463a12;--errbg:#3a1d19;--infobg:#3a3118}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body,button,a,input,select,textarea,.mv,.chip,tr{touch-action:manipulation}
+body{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -81,6 +83,7 @@ td.res{font-weight:600;white-space:nowrap}.me{font-weight:600}
 <section id="v-liste">
   <div class="stats" id="stats"></div>
   <div class="filters">
+    <button id="pasteBtn" class="pri">PGN einfügen</button>
     <input id="q" type="search" placeholder="Suche: Spieler, Turnier, Ort, Züge (z. B. „Müller", „e4 c5")" autocomplete="off">
     <select id="fFarbe"><option value="">Beide Farben</option><option value="w">Ich mit Weiß</option><option value="b">Ich mit Schwarz</option></select>
     <select id="fErg"><option value="">Alle Ergebnisse</option><option value="w">Siege</option><option value="d">Remis</option><option value="l">Niederlagen</option></select>
@@ -149,7 +152,7 @@ td.res{font-weight:600;white-space:nowrap}.me{font-weight:600}
         <button id="tCom">Kommentar</button><button id="tPromote">Als Hauptzug</button><button id="tCut">Ab hier löschen</button>
       </div>
       <div class="tools">
-        <button id="tHead">Partiedaten</button><button id="tCopy">PGN kopieren</button><button id="tDl">PGN laden</button><button id="tDel">Partie löschen</button>
+        <button id="tHead">Partiedaten</button><button id="tCopy">PGN kopieren</button><button id="tDl">PGN teilen / sichern</button><button id="tDel">Partie löschen</button>
       </div>
     </div>
   </div>
@@ -189,6 +192,7 @@ label{display:block;font-size:13px;color:var(--mute);font-weight:500}label input
       </div>
       <div class="card">
         <h3>Züge</h3>
+        <p class="small mute" style="margin:0 0 6px">Ganze PGN mit Kopfzeilen hier einfügen? Wird direkt als komplette Partie übernommen.</p>
         <textarea id="entry" placeholder="Einfach tippen, wie auf dem Formular: 1.e4 c5 2.Sf3 d6 3.d4 cd 4.Sxd4 Sf6 … – deutsch oder englisch, Groß-/Kleinschreibung, x, + und Zugnummern sind egal." spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
         <div class="chips" id="chips"></div>
         <div id="entryMsg"></div>

@@ -550,7 +550,18 @@ $('#tHead').onclick = async () => {
   renderViewer(); changed();
 };
 $('#tCopy').onclick = () => copyText(PA.writeGame(V.game), 'PGN kopiert');
-$('#tDl').onclick = () => saveFile(fileName(V.rec), PA.writeGame(V.game));
+$('#tDl').onclick = () => shareFile(fileName(V.rec), PA.writeGame(V.game));
+// iPhone/Android: Teilen-Menü (AirDrop, Mail, Dateien, WhatsApp); sonst Datei speichern
+async function shareFile(name, text) {
+  if (!window.claude && navigator.share) {
+    try {
+      const f = new File([text], name, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; }
+      await navigator.share({ title: name, text }); return;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  return saveFile(name, text);
+}
 $('#tDel').onclick = async () => {
   if (!(await confirmDlg('Partie löschen?', esc((V.rec.white || '?') + ' – ' + (V.rec.black || '?')) + ' wird endgültig gelöscht.', 'Löschen'))) return;
   await Store.remove(V.rec.id); V.rec = null; V.game = null; location.hash = 'liste'; toast('Partie gelöscht');
@@ -644,6 +655,10 @@ function updateEntryBoard() {
 }
 const decodeSoon = debounce(() => { decodeEntry(); saveDraft(); }, 160);
 $('#entry').addEventListener('input', () => { N.viewIdx = null; decodeSoon(); });
+$('#entry').addEventListener('paste', e => {
+  const t = e.clipboardData && e.clipboardData.getData('text');
+  if (t && looksLikePgn(t)) { e.preventDefault(); takePgn(t); }
+});
 function replaceRange(start, end, txt) {
   const ta = $('#entry'); const v = ta.value;
   ta.value = v.slice(0, start) + txt + v.slice(end); N.viewIdx = null; decodeEntry(); saveDraft();
@@ -768,6 +783,31 @@ $('#ocrFile').addEventListener('change', async e => {
 // Rohtext ab dem ersten nicht erkannten Wort (die OCR-Normalisierung lässt Positionen unverändert)
 function rawFrom(raw, dec) { return raw.slice(Math.max(0, dec.stop.tok.start)).trim(); }
 
+/* ---------- PGN per Copy & Paste ---------- */
+const looksLikePgn = t => /^\s*\[\w+\s+"/m.test(t);
+// Eine Partie: direkt speichern und öffnen. Mehrere: in den Import mit Duplikatprüfung.
+async function takePgn(text) {
+  const parts = PA.splitGames(text);
+  if (!parts.length) { toast('Darin wurde keine Partie gefunden'); return; }
+  if (parts.length > 1) { location.hash = 'import'; $('#impText').value = text; impCheck(text, 'eingefügter Text'); return; }
+  const g = PA.parseGame(parts[0]); const rec = makeRecord(g, parts[0].trim() + '\n');
+  const dup = [...Store.games.values()].find(r => r.key === rec.key);
+  if (dup) {
+    const v = await dialog('Partie schon vorhanden', '<p>' + esc((rec.white || '?') + ' – ' + (rec.black || '?')) + ' ist bereits gespeichert.</p>', [{ label: 'Abbrechen', value: null }, { label: 'Vorhandene öffnen', value: 'open' }, { label: 'Trotzdem neu speichern', pri: true, value: 'save' }]);
+    if (v === 'open') { location.hash = 'partie-' + dup.id; return; }
+    if (v !== 'save') return;
+  }
+  await Store.save(rec);
+  toast('Partie übernommen' + (g.errors.length ? ' – Achtung: ' + g.errors[0] : ''), 4000);
+  location.hash = 'partie-' + rec.id;
+}
+$('#pasteBtn').onclick = async () => {
+  const v = await dialog('PGN einfügen', '<p class="small mute">Lange in das Feld tippen → Einfügen. Eine oder mehrere Partien.</p><textarea name="p" rows="8" style="font-family:monospace;font-size:14px" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>', [{ label: 'Abbrechen', value: null }, { label: 'Übernehmen', pri: true, value: 'form' }]);
+  if (!v || !v.p.trim()) return;
+  if (looksLikePgn(v.p)) takePgn(v.p);
+  else { location.hash = 'neu'; setTimeout(() => { $('#entry').value = v.p; decodeEntry(); saveDraft(); }, 50); }
+};
+
 /* ================= Import / Export ================= */
 let impPending = null;
 $('#impFile').addEventListener('change', async e => {
@@ -783,6 +823,7 @@ async function readText(f) {
   return t;
 }
 $('#impCheck').onclick = () => impCheck($('#impText').value, 'eingefügter Text');
+$('#impText').addEventListener('paste', () => setTimeout(() => { if ($('#impText').value.trim()) impCheck($('#impText').value, 'eingefügter Text'); }, 50));
 function impCheck(text, src) {
   const out = $('#impOut');
   const parts = PA.splitGames(text);
